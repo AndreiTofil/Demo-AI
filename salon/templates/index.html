@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ salon_name }} — Programări online</title>
+    <style>
+        :root {
+            --pink: #db2777;
+            --pink-dark: #be185d;
+            --plum: #4c1d95;
+            --gray: #6b7280;
+            --bg: #faf5fb;
+            --border: #e5d4e7;
+            --ok: #16a34a;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            margin: 0; background: var(--bg); color: #1f2937; line-height: 1.5;
+        }
+        header.top {
+            background: linear-gradient(120deg, var(--plum), var(--pink));
+            color: #fff; padding: 22px 24px;
+        }
+        header.top h1 { margin: 0; font-size: 1.5rem; }
+        header.top p { margin: 4px 0 0; opacity: .92; font-size: .9rem; }
+        .container {
+            max-width: 1180px; margin: 24px auto; padding: 0 16px;
+            display: grid; grid-template-columns: 360px 1fr; gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+        .card {
+            background: #fff; border: 1px solid var(--border); border-radius: 12px;
+            padding: 20px; box-shadow: 0 1px 4px rgba(76,29,149,.06); margin-bottom: 24px;
+        }
+        h2 { margin-top: 0; font-size: 1.1rem; }
+        label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: .88rem; }
+        input, select {
+            width: 100%; padding: 9px 10px; border: 1px solid var(--border);
+            border-radius: 7px; font-size: .95rem; font-family: inherit; background: #fff;
+        }
+        input:focus, select:focus { outline: 2px solid var(--pink); border-color: var(--pink); }
+        .btn {
+            display: inline-block; background: var(--pink); color: #fff; border: none;
+            padding: 11px 20px; border-radius: 7px; font-size: 1rem; font-weight: 600;
+            cursor: pointer; text-decoration: none; width: 100%; margin-top: 16px;
+        }
+        .btn:hover { background: var(--pink-dark); }
+        .btn.small { width: auto; padding: 6px 12px; font-size: .82rem; margin: 0; }
+        .btn.ghost { background: #fff; color: var(--pink); border: 1px solid var(--pink); }
+        .hint { font-size: .8rem; color: var(--gray); margin: 2px 0 0; }
+        .msg { margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-size: .9rem; display: none; }
+        .msg.ok { display: block; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .msg.err { display: block; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+        /* ---- Calendar săptămânal ---- */
+        .cal-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        .cal-nav .range { font-weight: 600; margin-left: auto; }
+        .calendar { overflow-x: auto; }
+        .cal-grid {
+            display: grid; grid-template-columns: 52px repeat(7, minmax(96px, 1fr));
+            min-width: 720px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+        }
+        .cal-head {
+            background: #f7edf9; padding: 8px 4px; text-align: center; font-size: .78rem;
+            font-weight: 600; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border);
+        }
+        .cal-head.today { background: var(--pink); color: #fff; }
+        .cal-head.corner { border-left: none; background: #fff; }
+        .cal-head .dnum { font-size: 1rem; }
+        .cal-body { display: contents; }
+        .time-col { position: relative; border-left: none; }
+        .time-label {
+            height: 48px; font-size: .72rem; color: var(--gray); text-align: right;
+            padding-right: 6px; border-top: 1px solid #f0e6f2; transform: translateY(-8px);
+        }
+        .day-col { position: relative; border-left: 1px solid var(--border); }
+        .hour-cell { height: 48px; border-top: 1px solid #f0e6f2; }
+        .event {
+            position: absolute; left: 3px; right: 3px; border-radius: 6px;
+            background: var(--pink); color: #fff; font-size: .72rem; padding: 3px 5px;
+            overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.15); cursor: default;
+        }
+        .event b { display: block; font-weight: 700; font-size: .74rem; }
+        .event .who { opacity: .95; }
+
+        /* ---- Liste ---- */
+        .booking-row, .reminder-row {
+            display: flex; align-items: center; gap: 10px; padding: 10px 0;
+            border-bottom: 1px solid #f0e6f2; font-size: .88rem;
+        }
+        .booking-row:last-child, .reminder-row:last-child { border-bottom: none; }
+        .booking-row .grow { flex: 1; }
+        .booking-row .when { color: var(--pink-dark); font-weight: 600; }
+        .tag { background: #f7edf9; color: var(--plum); border-radius: 20px;
+            padding: 2px 10px; font-size: .74rem; font-weight: 600; }
+        .link-danger { color: var(--danger); background: none; border: none; cursor: pointer;
+            font-size: .8rem; text-decoration: underline; padding: 0; }
+        .empty { color: var(--gray); font-style: italic; padding: 12px 0; }
+        .rem-controls { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 8px; }
+        .rem-controls > div { flex: 1; min-width: 150px; }
+        .reminder-row.due { }
+        .reminder-row .rmsg { flex: 1; }
+        .badge-due { background: #fef3c7; color: #92400e; }
+        .badge-sched { background: #e0e7ff; color: #3730a3; }
+    </style>
+</head>
+<body>
+    <header class="top">
+        <h1>💇 {{ salon_name }}</h1>
+        <p>Sistem demo de programări online · program {{ work_start }}–{{ work_end }} · salon fictiv de test</p>
+    </header>
+
+    <div class="container">
+        <!-- ============ Coloana stângă: formular + reminder ============ -->
+        <div>
+            <div class="card">
+                <h2>Rezervă o programare</h2>
+                <form id="book-form">
+                    <label for="name">Nume</label>
+                    <input type="text" id="name" name="name" placeholder="ex. Maria Popescu" required>
+
+                    <label for="service_id">Serviciu</label>
+                    <select id="service_id" name="service_id" required>
+                        {% for s in services %}
+                        <option value="{{ s.id }}" data-duration="{{ s.duration }}">
+                            {{ s.name }} · {{ s.duration }} min · {{ s.price }} RON
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="date">Data</label>
+                    <input type="date" id="date" name="date" value="{{ today }}" min="{{ today }}" required>
+
+                    <label for="time">Ora de început</label>
+                    <input type="time" id="time" name="time" value="10:00"
+                           min="{{ work_start }}" max="{{ work_end }}" step="900" required>
+                    <p class="hint">Programul salonului: {{ work_start }}–{{ work_end }}. Programarea nu se poate suprapune cu alta existentă.</p>
+
+                    <button type="submit" class="btn">Confirmă programarea</button>
+                </form>
+                <div id="form-msg" class="msg"></div>
+            </div>
+
+            <div class="card">
+                <h2>🔔 Remindere (24h înainte)</h2>
+                <p class="hint">Simulare: reminderul se „trimite" când momentul curent intră în ultimele 24h înainte de programare. Schimbă „acum" ca să vezi cum se declanșează.</p>
+                <div class="rem-controls">
+                    <div>
+                        <label for="sim-now">Moment simulat („acum")</label>
+                        <input type="datetime-local" id="sim-now">
+                    </div>
+                    <button class="btn small" id="check-reminders" style="margin-bottom:1px;">Verifică</button>
+                </div>
+                <div id="reminders-out"></div>
+            </div>
+        </div>
+
+        <!-- ============ Coloana dreaptă: calendar + listă ============ -->
+        <div>
+            <div class="card">
+                <div class="cal-nav">
+                    <button class="btn small ghost" id="prev-week">‹ Săpt. anterioară</button>
+                    <button class="btn small ghost" id="today-week">Azi</button>
+                    <button class="btn small ghost" id="next-week">Săpt. următoare ›</button>
+                    <span class="range" id="week-range"></span>
+                </div>
+                <div class="calendar">
+                    <div class="cal-grid" id="cal-grid"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Toate programările</h2>
+                <div id="bookings-list"><p class="empty">Se încarcă…</p></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WORK_START = "{{ work_start }}";
+        const WORK_END = "{{ work_end }}";
+        const TODAY = "{{ today }}";
+        const startHour = parseInt(WORK_START.split(":")[0]);
+        const endHour = parseInt(WORK_END.split(":")[0]);
+        const HOUR_PX = 48;
+        const DAYS = ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică"];
+
+        let bookings = [];
+        let weekStart = mondayOf(new Date(TODAY + "T00:00:00"));
+
+        function pad(n) { return String(n).padStart(2, "0"); }
+        function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+        function toMin(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
+        function mondayOf(d) {
+            const x = new Date(d);
+            const wd = (x.getDay() + 6) % 7; // luni = 0
+            x.setDate(x.getDate() - wd);
+            x.setHours(0, 0, 0, 0);
+            return x;
+        }
+        function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+        function fmtShort(d) { return d.getDate() + "." + pad(d.getMonth() + 1); }
+
+        async function loadBookings() {
+            const res = await fetch("/api/bookings");
+            bookings = await res.json();
+            renderCalendar();
+            renderList();
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById("cal-grid");
+            grid.innerHTML = "";
+
+            // Rând antet (colț + 7 zile)
+            const corner = document.createElement("div");
+            corner.className = "cal-head corner";
+            grid.appendChild(corner);
+            for (let i = 0; i < 7; i++) {
+                const day = addDays(weekStart, i);
+                const h = document.createElement("div");
+                h.className = "cal-head" + (iso(day) === TODAY ? " today" : "");
+                h.innerHTML = DAYS[i] + "<div class='dnum'>" + fmtShort(day) + "</div>";
+                grid.appendChild(h);
+            }
+
+            document.getElementById("week-range").textContent =
+                fmtShort(weekStart) + " – " + fmtShort(addDays(weekStart, 6));
+
+            // Coloana orelor
+            const timeCol = document.createElement("div");
+            timeCol.className = "time-col";
+            for (let hStep = startHour; hStep < endHour; hStep++) {
+                const lbl = document.createElement("div");
+                lbl.className = "time-label";
+                lbl.textContent = pad(hStep) + ":00";
+                timeCol.appendChild(lbl);
+            }
+            grid.appendChild(timeCol);
+
+            // Coloanele zilelor + evenimente
+            for (let i = 0; i < 7; i++) {
+                const day = addDays(weekStart, i);
+                const dayIso = iso(day);
+                const col = document.createElement("div");
+                col.className = "day-col";
+                for (let hStep = startHour; hStep < endHour; hStep++) {
+                    const cell = document.createElement("div");
+                    cell.className = "hour-cell";
+                    col.appendChild(cell);
+                }
+                bookings.filter(b => b.date === dayIso).forEach(b => {
+                    const top = (toMin(b.time) - startHour * 60) / 60 * HOUR_PX;
+                    const height = Math.max(b.duration / 60 * HOUR_PX - 2, 16);
+                    const ev = document.createElement("div");
+                    ev.className = "event";
+                    ev.style.top = top + "px";
+                    ev.style.height = height + "px";
+                    ev.title = b.name + " — " + b.service_name + " (" + b.time + ", " + b.duration + " min)";
+                    ev.innerHTML = "<b>" + b.time + " " + b.service_name + "</b><span class='who'>" + b.name + "</span>";
+                    col.appendChild(ev);
+                });
+                grid.appendChild(col);
+            }
+        }
+
+        function renderList() {
+            const box = document.getElementById("bookings-list");
+            if (!bookings.length) {
+                box.innerHTML = "<p class='empty'>Nicio programare încă. Adaugă prima folosind formularul.</p>";
+                return;
+            }
+            box.innerHTML = "";
+            bookings.forEach(b => {
+                const endMin = toMin(b.time) + b.duration;
+                const end = pad(Math.floor(endMin / 60)) + ":" + pad(endMin % 60);
+                const row = document.createElement("div");
+                row.className = "booking-row";
+                row.innerHTML =
+                    "<span class='tag'>" + b.service_name + "</span>" +
+                    "<span class='grow'><span class='when'>" + b.date + " · " + b.time + "–" + end + "</span> · " + b.name + "</span>" +
+                    "<button class='link-danger' data-id='" + b.id + "'>Anulează</button>";
+                box.appendChild(row);
+            });
+            box.querySelectorAll(".link-danger").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    if (!confirm("Anulezi această programare?")) return;
+                    await fetch("/api/cancel/" + btn.dataset.id, { method: "POST" });
+                    loadBookings();
+                });
+            });
+        }
+
+        // ---- Trimitere formular ----
+        document.getElementById("book-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById("form-msg");
+            const data = new FormData(e.target);
+            const res = await fetch("/api/book", { method: "POST", body: data });
+            const json = await res.json();
+            if (json.ok) {
+                msg.className = "msg ok";
+                msg.innerHTML = "<strong>✓ Programare confirmată!</strong><br>" + json.confirmation;
+                // Sări la săptămâna programării ca să fie vizibilă în calendar.
+                weekStart = mondayOf(new Date(json.booking.date + "T00:00:00"));
+                loadBookings();
+            } else {
+                msg.className = "msg err";
+                msg.textContent = "✗ " + json.error;
+            }
+        });
+
+        // ---- Navigare calendar ----
+        document.getElementById("prev-week").addEventListener("click", () => { weekStart = addDays(weekStart, -7); renderCalendar(); });
+        document.getElementById("next-week").addEventListener("click", () => { weekStart = addDays(weekStart, 7); renderCalendar(); });
+        document.getElementById("today-week").addEventListener("click", () => { weekStart = mondayOf(new Date(TODAY + "T00:00:00")); renderCalendar(); });
+
+        // ---- Remindere ----
+        document.getElementById("sim-now").value = TODAY + "T09:00";
+        document.getElementById("check-reminders").addEventListener("click", async () => {
+            const now = document.getElementById("sim-now").value;
+            const res = await fetch("/api/reminders?now=" + encodeURIComponent(now));
+            const json = await res.json();
+            const out = document.getElementById("reminders-out");
+            let html = "<p class='hint'>Moment simulat: <strong>" + json.now + "</strong></p>";
+            if (json.due.length) {
+                html += "<p style='margin:10px 0 4px;font-weight:600;color:#92400e'>Se trimit acum (" + json.due.length + "):</p>";
+                json.due.forEach(r => {
+                    html += "<div class='reminder-row due'><span class='tag badge-due'>trimis</span><span class='rmsg'>" + r.message + "</span></div>";
+                });
+            }
+            if (json.scheduled.length) {
+                html += "<p style='margin:10px 0 4px;font-weight:600;color:#3730a3'>Programate ulterior (" + json.scheduled.length + "):</p>";
+                json.scheduled.forEach(r => {
+                    html += "<div class='reminder-row'><span class='tag badge-sched'>" + r.remind_at + "</span><span class='rmsg'>" + r.booking.name + " — " + r.booking.service_name + " (" + r.booking.date + " " + r.booking.time + ")</span></div>";
+                });
+            }
+            if (!json.due.length && !json.scheduled.length) {
+                html += "<p class='empty'>Niciun reminder de trimis pentru acest moment.</p>";
+            }
+            out.innerHTML = html;
+        });
+
+        loadBookings();
+    </script>
+</body>
+</html>

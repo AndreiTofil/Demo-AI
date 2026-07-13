@@ -1,3 +1,8 @@
+> **Acest repo conține mai multe demo-uri.** Pe lângă generatorul de oferte
+> de mai jos, vezi [`salon/`](salon/) — un **sistem de programări** pentru un
+> salon fictiv (formular de rezervare, confirmare automată, remindere la 24h și
+> calendar vizual cu validare anti-suprapunere).
+
 # Generator Oferte PDF — Demo Company SRL (aplicație de test)
 
 Aplicație web simplă în **Python / Flask** care generează oferte de preț în
