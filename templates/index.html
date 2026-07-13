@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Oferte PDF — Demo Company SRL</title>
+    <style>
+        :root {
+            --blue: #2563eb;
+            --blue-dark: #1d4ed8;
+            --gray: #6b7280;
+            --bg: #f3f4f6;
+            --border: #d1d5db;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            margin: 0; background: var(--bg); color: #111827; line-height: 1.5;
+        }
+        header.top {
+            background: var(--blue); color: #fff; padding: 20px 24px;
+        }
+        header.top h1 { margin: 0; font-size: 1.4rem; }
+        header.top p { margin: 4px 0 0; opacity: .9; font-size: .9rem; }
+        .container {
+            max-width: 1100px; margin: 24px auto; padding: 0 16px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+        }
+        @media (max-width: 860px) { .container { grid-template-columns: 1fr; } }
+        .card {
+            background: #fff; border: 1px solid var(--border); border-radius: 10px;
+            padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+        }
+        h2 { margin-top: 0; font-size: 1.1rem; }
+        label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: .9rem; }
+        input[type=text], input[type=number], textarea {
+            width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+            border-radius: 6px; font-size: .95rem; font-family: inherit;
+        }
+        textarea { resize: vertical; min-height: 70px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--border); font-size: .88rem; }
+        th { color: var(--gray); font-weight: 600; }
+        td.num, th.num { text-align: right; }
+        td .qty { width: 70px; padding: 5px; }
+        .btn {
+            display: inline-block; background: var(--blue); color: #fff; border: none;
+            padding: 11px 20px; border-radius: 6px; font-size: 1rem; font-weight: 600;
+            cursor: pointer; text-decoration: none;
+        }
+        .btn:hover { background: var(--blue-dark); }
+        .btn.secondary { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+        .totals { margin-top: 12px; font-size: .95rem; }
+        .totals .row { display: flex; justify-content: space-between; padding: 4px 0; }
+        .totals .grand { font-size: 1.25rem; font-weight: 700; color: var(--blue);
+            border-top: 2px solid #111827; margin-top: 6px; padding-top: 8px; }
+        .logo-box {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--blue); color: #fff; font-weight: 700; letter-spacing: 1px;
+            width: 90px; height: 40px; border-radius: 6px; margin-bottom: 10px;
+        }
+        .hint { font-size: .8rem; color: var(--gray); margin: 2px 0 0; }
+        .actions { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .empty { color: var(--gray); font-style: italic; }
+    </style>
+</head>
+<body>
+    <header class="top">
+        <h1>Generator Oferte PDF</h1>
+        <p>Demo Company SRL — firmă fictivă de test · {{ today }}</p>
+    </header>
+
+    <div class="container">
+        <!-- Coloana stânga: formularul -->
+        <form id="quote-form" class="card" method="post" action="/generate">
+            <div class="logo-box">LOGO</div>
+            <h2>Detalii ofertă</h2>
+
+            <label for="client_name">Nume client</label>
+            <input type="text" id="client_name" name="client_name"
+                   placeholder="ex. SC Client Exemplu SRL" required>
+
+            <label>Produse / Servicii</label>
+            <p class="hint">Completează cantitatea pentru produsele dorite (lasă gol pentru a exclude).</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produs / Serviciu</th>
+                        <th class="num">Preț unitar</th>
+                        <th class="num">Cantitate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in products %}
+                    <tr>
+                        <td>{{ p.name }} <span class="hint">/ {{ p.unit }}</span></td>
+                        <td class="num">{{ "%.2f"|format(p.price) }} RON</td>
+                        <td class="num">
+                            <input class="qty" type="number" min="0" step="0.5"
+                                   name="qty_{{ p.id }}"
+                                   data-price="{{ p.price }}"
+                                   data-name="{{ p.name }}"
+                                   data-unit="{{ p.unit }}"
+                                   placeholder="0">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <label for="vat_rate">Cotă TVA (%)</label>
+            <input type="number" id="vat_rate" name="vat_rate" min="0" step="0.1"
+                   value="{{ default_vat }}">
+
+            <label for="header_text">Antet document (editabil)</label>
+            <textarea id="header_text" name="header_text">{{ default_header }}</textarea>
+
+            <label for="footer_text">Subsol document (editabil)</label>
+            <textarea id="footer_text" name="footer_text">{{ default_footer }}</textarea>
+
+            <div class="actions">
+                <!-- PDF-ul se generează DOAR la apăsarea manuală a acestui buton -->
+                <button type="submit" class="btn">⬇ Generează PDF</button>
+            </div>
+        </form>
+
+        <!-- Coloana dreapta: preview live -->
+        <div class="card">
+            <h2>Preview ofertă</h2>
+            <p class="hint">Se actualizează automat pe măsură ce completezi formularul.</p>
+            <div id="preview-client" style="margin:10px 0; font-weight:600;"></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produs</th>
+                        <th class="num">Cant.</th>
+                        <th class="num">Preț</th>
+                        <th class="num">Total</th>
+                    </tr>
+                </thead>
+                <tbody id="preview-body">
+                    <tr><td colspan="4" class="empty">Nicio linie selectată încă.</td></tr>
+                </tbody>
+            </table>
+            <div class="totals">
+                <div class="row"><span>Subtotal (fără TVA)</span><span id="pv-subtotal">0,00 RON</span></div>
+                <div class="row"><span id="pv-vat-label">TVA (19%)</span><span id="pv-vat">0,00 RON</span></div>
+                <div class="row grand"><span>TOTAL de plată</span><span id="pv-total">0,00 RON</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('quote-form');
+
+        function fmt(n) {
+            return n.toLocaleString('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' RON';
+        }
+
+        function updatePreview() {
+            const clientName = document.getElementById('client_name').value.trim();
+            const vatRate = parseFloat(document.getElementById('vat_rate').value) || 0;
+            const body = document.getElementById('preview-body');
+            body.innerHTML = '';
+            let subtotal = 0;
+
+            document.querySelectorAll('.qty').forEach(input => {
+                const qty = parseFloat(input.value);
+                if (!qty || qty <= 0) return;
+                const price = parseFloat(input.dataset.price);
+                const lineTotal = price * qty;
+                subtotal += lineTotal;
+                const tr = document.createElement('tr');
+                tr.innerHTML =
+                    '<td>' + input.dataset.name + '</td>' +
+                    '<td class="num">' + qty + '</td>' +
+                    '<td class="num">' + fmt(price) + '</td>' +
+                    '<td class="num">' + fmt(lineTotal) + '</td>';
+                body.appendChild(tr);
+            });
+
+            if (!body.children.length) {
+                body.innerHTML = '<tr><td colspan="4" class="empty">Nicio linie selectată încă.</td></tr>';
+            }
+
+            const vatAmount = subtotal * (vatRate / 100);
+            const total = subtotal + vatAmount;
+
+            document.getElementById('preview-client').textContent =
+                clientName ? 'Client: ' + clientName : '';
+            document.getElementById('pv-subtotal').textContent = fmt(subtotal);
+            document.getElementById('pv-vat-label').textContent = 'TVA (' + vatRate + '%)';
+            document.getElementById('pv-vat').textContent = fmt(vatAmount);
+            document.getElementById('pv-total').textContent = fmt(total);
+        }
+
+        form.addEventListener('input', updatePreview);
+        updatePreview();
+    </script>
+</body>
+</html>
