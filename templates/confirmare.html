@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Mesaj trimis — {{ company }}{% endblock %}
+
+{% block extra_css %}
+        .confirm-wrap { min-height: 62vh; display: grid; place-items: center; padding: 72px 0; }
+        .confirm-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+            box-shadow: var(--shadow); padding: 48px 40px; text-align: center; max-width: 560px;
+        }
+        .check {
+            width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 24px;
+            display: grid; place-items: center; font-size: 2.4rem; color: #fff;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            box-shadow: 0 10px 26px rgba(34, 197, 94, .4);
+        }
+        .confirm-card h1 { font-size: 1.9rem; margin: 0 0 10px; }
+        .confirm-card p.sub { color: var(--muted); font-size: 1.05rem; margin: 0 0 26px; }
+        .summary {
+            text-align: left; background: var(--bg); border: 1px solid var(--border);
+            border-radius: 14px; padding: 20px 22px; margin: 0 0 28px;
+        }
+        .summary .line { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; font-size: .95rem; }
+        .summary .line + .line { border-top: 1px dashed var(--border); }
+        .summary .k { color: var(--muted); }
+        .summary .v { color: var(--ink); font-weight: 600; text-align: right; }
+        .confirm-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .ref { font-size: .82rem; color: var(--muted); margin-top: 22px; }
+{% endblock %}
+
+{% block content %}
+    <div class="wrap confirm-wrap">
+        <div class="confirm-card">
+            <div class="check">✓</div>
+            <h1>Mulțumim, {{ submission.name.split(' ')[0] }}!</h1>
+            <p class="sub">
+                Mesajul tău a fost înregistrat cu succes. Echipa {{ company }} îți va
+                răspunde la <b>{{ submission.email }}</b> în cel mult 24 de ore.
+            </p>
+
+            <div class="summary">
+                <div class="line"><span class="k">Nume</span><span class="v">{{ submission.name }}</span></div>
+                <div class="line"><span class="k">Email</span><span class="v">{{ submission.email }}</span></div>
+                {% if submission.phone %}
+                <div class="line"><span class="k">Telefon</span><span class="v">{{ submission.phone }}</span></div>
+                {% endif %}
+                {% if submission.service %}
+                <div class="line"><span class="k">Serviciu</span><span class="v">{{ submission.service }}</span></div>
+                {% endif %}
+                <div class="line"><span class="k">Trimis la</span><span class="v">{{ submission.created_at }}</span></div>
+            </div>
+
+            <div class="confirm-actions">
+                <a class="btn btn-primary" href="{{ url_for('index') }}">Înapoi la pagina principală</a>
+                <a class="btn btn-ghost" href="{{ url_for('admin') }}">Vezi în dashboard</a>
+            </div>
+            <p class="ref">Referință submisie: #{{ '%04d'|format(submission.id) }}</p>
+        </div>
+    </div>
+{% endblock %}

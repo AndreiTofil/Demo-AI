@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Dashboard admin — {{ company }}{% endblock %}
+
+{% block extra_css %}
+        .admin { padding: 48px 0 40px; }
+        .admin-head { display: flex; align-items: flex-end; justify-content: space-between;
+            gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+        .admin-head h1 { font-size: 1.8rem; margin: 6px 0 4px; }
+        .admin-head p { color: var(--muted); margin: 0; }
+        .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 30px; }
+        @media (max-width: 640px) { .kpis { grid-template-columns: 1fr; } }
+        .kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 22px; box-shadow: var(--shadow); }
+        .kpi .v { font-size: 2rem; font-weight: 800; color: var(--ink); }
+        .kpi .l { color: var(--muted); font-size: .9rem; }
+        .table-card { background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+        .toolbar { display: flex; align-items: center; gap: 12px; padding: 16px 20px;
+            border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+        .toolbar input {
+            flex: 1; min-width: 200px; padding: 10px 14px; border: 1px solid var(--border);
+            border-radius: 10px; font-size: .95rem; font-family: inherit;
+        }
+        .toolbar input:focus { outline: none; border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+        .table-scroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        th, td { padding: 14px 16px; text-align: left; font-size: .92rem; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase;
+            letter-spacing: .04em; background: var(--bg); }
+        tbody tr:hover { background: #fafbff; }
+        td .name { font-weight: 600; color: var(--ink); }
+        td a { color: var(--brand-dark); }
+        .pill { display: inline-block; font-size: .8rem; font-weight: 600; padding: 4px 10px;
+            border-radius: 999px; background: #eef2ff; color: var(--brand-dark); }
+        td .msg { color: var(--body); max-width: 320px; display: block; }
+        .id-cell { color: var(--muted); font-variant-numeric: tabular-nums; }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+        .empty-state .big { font-size: 2.4rem; }
+        .no-results { display: none; text-align: center; padding: 40px; color: var(--muted); }
+{% endblock %}
+
+{% block content %}
+    <div class="wrap admin">
+        <div class="admin-head">
+            <div>
+                <span class="badge">CRM · Admin</span>
+                <h1>Submisii formular de contact</h1>
+                <p>Toate mesajele primite prin landing page, salvate automat în CRM.</p>
+            </div>
+            <a class="btn btn-ghost" href="{{ url_for('index') }}">← Înapoi la site</a>
+        </div>
+
+        <div class="kpis">
+            <div class="kpi">
+                <div class="v">{{ total }}</div>
+                <div class="l">Submisii totale</div>
+            </div>
+            <div class="kpi">
+                <div class="v">{{ submissions[0].created_at.split(' ')[0] if submissions else '—' }}</div>
+                <div class="l">Ultima submisie</div>
+            </div>
+            <div class="kpi">
+                <div class="v">{{ submissions | selectattr('service') | list | length }}</div>
+                <div class="l">Cu serviciu selectat</div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            {% if submissions %}
+            <div class="toolbar">
+                <input type="text" id="search" placeholder="🔍 Caută după nume, email sau serviciu…">
+            </div>
+            <div class="table-scroll">
+                <table id="subs-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nume</th>
+                            <th>Email</th>
+                            <th>Telefon</th>
+                            <th>Serviciu</th>
+                            <th>Mesaj</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in submissions %}
+                        <tr>
+                            <td class="id-cell">{{ '%04d'|format(s.id) }}</td>
+                            <td><span class="name">{{ s.name }}</span></td>
+                            <td><a href="mailto:{{ s.email }}">{{ s.email }}</a></td>
+                            <td>{{ s.phone or '—' }}</td>
+                            <td>{% if s.service %}<span class="pill">{{ s.service }}</span>{% else %}—{% endif %}</td>
+                            <td><span class="msg">{{ s.message or '—' }}</span></td>
+                            <td>{{ s.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="no-results" id="no-results">Niciun rezultat pentru căutarea ta.</div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="big">📭</div>
+                <p>Încă nu există submisii. Completează formularul de contact de pe
+                    <a href="{{ url_for('index') }}#contact">pagina principală</a> pentru a testa.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if submissions %}
+    <script>
+        // Filtrare live în tabel, fără cereri la server.
+        const search = document.getElementById('search');
+        const rows = Array.from(document.querySelectorAll('#subs-table tbody tr'));
+        const noResults = document.getElementById('no-results');
+        search.addEventListener('input', () => {
+            const q = search.value.toLowerCase().trim();
+            let visible = 0;
+            rows.forEach(row => {
+                const match = row.textContent.toLowerCase().includes(q);
+                row.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+            noResults.style.display = visible ? 'none' : 'block';
+        });
+    </script>
+    {% endif %}
+{% endblock %}

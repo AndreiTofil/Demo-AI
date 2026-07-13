@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ company }}{% endblock %}</title>
+    <style>
+        :root {
+            --brand: #6366f1;
+            --brand-dark: #4f46e5;
+            --brand-light: #818cf8;
+            --accent: #06b6d4;
+            --ink: #0f172a;
+            --body: #334155;
+            --muted: #64748b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .05);
+            --radius: 16px;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; background: var(--bg); color: var(--body); line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--brand-dark); text-decoration: none; }
+        h1, h2, h3 { color: var(--ink); line-height: 1.2; letter-spacing: -.02em; }
+        .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+        /* Navbar */
+        .nav {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(255, 255, 255, .82); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 64px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 800;
+            color: var(--ink); font-size: 1.15rem; letter-spacing: -.02em; }
+        .brand .dot {
+            width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+            background: linear-gradient(135deg, var(--brand), var(--accent));
+            color: #fff; font-weight: 800; font-size: .95rem;
+        }
+        .nav-links { display: flex; align-items: center; gap: 28px; }
+        .nav-links a { color: var(--body); font-weight: 500; font-size: .95rem; }
+        .nav-links a:hover { color: var(--brand-dark); }
+        @media (max-width: 720px) { .nav-links .hide-sm { display: none; } }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+            padding: 12px 22px; border-radius: 999px; font-size: .98rem; font-weight: 600;
+            border: 1px solid transparent; transition: transform .12s ease, box-shadow .12s ease;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+            color: #fff; box-shadow: 0 6px 18px rgba(99, 102, 241, .35);
+        }
+        .btn-ghost { background: #fff; color: var(--ink); border-color: var(--border); }
+        .btn-light { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.3); }
+
+        /* Footer */
+        footer.site {
+            background: var(--ink); color: #cbd5e1; margin-top: 80px; padding: 48px 0 32px;
+        }
+        footer.site .cols { display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; }
+        footer.site .brand { color: #fff; }
+        footer.site a { color: #cbd5e1; }
+        footer.site a:hover { color: #fff; }
+        footer.site .fine { margin-top: 28px; padding-top: 20px; border-top: 1px solid #1e293b;
+            font-size: .85rem; color: #94a3b8; }
+
+        .badge {
+            display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .06em;
+            text-transform: uppercase; color: var(--brand-dark);
+            background: #eef2ff; padding: 6px 12px; border-radius: 999px;
+        }
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="wrap nav-inner">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="dot">N</span>{{ company }}
+            </a>
+            <div class="nav-links">
+                <a class="hide-sm" href="{{ url_for('index') }}#servicii">Servicii</a>
+                <a class="hide-sm" href="{{ url_for('index') }}#testimoniale">Testimoniale</a>
+                <a class="hide-sm" href="{{ url_for('admin') }}">Admin</a>
+                <a class="btn btn-primary" href="{{ url_for('index') }}#contact">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    {% block content %}{% endblock %}
+
+    <footer class="site">
+        <div class="wrap">
+            <div class="cols">
+                <div style="max-width: 320px;">
+                    <div class="brand"><span class="dot">N</span>{{ company }}</div>
+                    <p style="margin-top: 12px; font-size: .92rem;">
+                        Partenerul tău de tehnologie și creștere. Firmă fictivă folosită
+                        pentru demonstrație.
+                    </p>
+                </div>
+                <div>
+                    <h3 style="color:#fff; font-size:.95rem; margin:0 0 12px;">Companie</h3>
+                    <div style="display:grid; gap:8px; font-size:.92rem;">
+                        <a href="{{ url_for('index') }}#servicii">Servicii</a>
+                        <a href="{{ url_for('index') }}#testimoniale">Testimoniale</a>
+                        <a href="{{ url_for('index') }}#contact">Contact</a>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="color:#fff; font-size:.95rem; margin:0 0 12px;">Contact</h3>
+                    <div style="display:grid; gap:8px; font-size:.92rem;">
+                        <span>contact@novasolutions.demo</span>
+                        <span>+40 21 000 0000</span>
+                        <span>București, România</span>
+                    </div>
+                </div>
+            </div>
+            <div class="fine">
+                © 2026 {{ company }} — firmă fictivă de test. Toate datele sunt demonstrative.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

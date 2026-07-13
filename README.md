@@ -44,3 +44,62 @@ Apoi deschide <http://localhost:5000> în browser.
 
 Datele firmei, produsele și prețurile sunt **fictive**, doar pentru testare.
 PDF-urile generate sunt documente de test, fără valoare fiscală.
+
+---
+
+# Landing Page Servicii — Nova Solutions (aplicație de test)
+
+În același repo există și un **landing page** modern și responsive pentru o
+firmă fictivă de servicii (**Nova Solutions**), separat de generatorul de
+oferte. Formularul de contact **salvează automat** fiecare submisie într-un
+**CRM simplu (SQLite)**, apoi afișează o **pagină de confirmare**. Un
+**mini-dashboard admin** listează toate submisiile.
+
+## Funcționalități
+
+- **Landing page** cu secțiuni: **hero**, **servicii**, **testimoniale**, **formular de contact**
+- Design **modern & responsive** (fără dependențe frontend — CSS pur)
+- Formularul de contact **salvează automat** în CRM (**SQLite**, `crm.db`)
+- **Pagină de confirmare** cu rezumatul submisiei
+- **Mini-dashboard admin** (`/admin`) cu tabel, KPI-uri și căutare live,
+  protejat prin **autentificare HTTP Basic**
+
+## Structură
+
+```
+site.py                 # aplicația Flask (rute: /, /contact, /confirmare, /admin)
+crm.py                  # CRM simplu pe SQLite (init, salvare, listare submisii)
+templates/base.html     # layout comun (navbar, footer, design system)
+templates/landing.html  # landing page (hero, servicii, testimoniale, contact)
+templates/confirmare.html # pagina de confirmare
+templates/admin.html    # mini-dashboard admin
+```
+
+## Rulare
+
+```bash
+pip install -r requirements.txt
+python site.py
+```
+
+Apoi deschide <http://localhost:5001> în browser. (Rulează pe portul **5001**,
+deci poate porni în paralel cu generatorul de oferte de pe portul 5000.)
+
+- Landing page: <http://localhost:5001/>
+- Dashboard admin: <http://localhost:5001/admin>
+
+## Autentificare admin
+
+Dashboard-ul este protejat cu **HTTP Basic Auth**. Credențialele implicite
+(doar pentru demo) sunt `admin` / `admin` și pot fi schimbate prin variabile
+de mediu:
+
+```bash
+ADMIN_USER=numele_tau ADMIN_PASS=parola_ta python site.py
+```
+
+## Notă
+
+Firma, serviciile, testimonialele și datele de contact sunt **fictive**, doar
+pentru demonstrație. CRM-ul (`crm.db`) este un fișier SQLite local, ignorat de
+git.
