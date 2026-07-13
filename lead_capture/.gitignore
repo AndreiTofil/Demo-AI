@@ -1,0 +1,6 @@
+# Fișiere generate la rulare
+leads.db
+leads.xlsx
+notifications.log
+__pycache__/
+*.pyc
