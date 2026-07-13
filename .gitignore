@@ -3,4 +3,5 @@ __pycache__/
 .venv/
 venv/
 *.pdf
+leads.json
 .DS_Store
